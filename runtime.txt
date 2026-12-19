@@ -1,0 +1,2 @@
+﻿# Optional: for hosts that support explicit Python version
+python-3.12.10

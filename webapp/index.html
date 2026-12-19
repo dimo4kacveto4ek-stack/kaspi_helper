@@ -1,0 +1,424 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KaspiHelper — карточка товара</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #e11d48;
+      --accent-2: #be123c;
+      --ok: #059669;
+      --radius: 14px;
+    }
+    body.tg {
+      --bg: var(--tg-theme-bg-color, #f6f7fb);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #1f2937);
+      --muted: var(--tg-theme-hint-color, #6b7280);
+      --line: rgba(127,127,127,.18);
+      --accent: var(--tg-theme-button-color, #e11d48);
+      --accent-2: var(--tg-theme-button-color, #be123c);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+    .hero {
+      display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--accent);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px;
+      flex: 0 0 auto;
+    }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0; font-size: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      color: var(--muted); font-size: 13px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    }
+    .panel h2 { font-size: 16px; margin: 0 0 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    textarea, input[type="text"] {
+      width: 100%; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: 10px; padding: 12px; font: inherit; resize: vertical;
+    }
+    textarea { min-height: 180px; }
+    .hint { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button, .btn-link {
+      appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font: inherit; cursor: pointer; font-size: 14px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    button.primary {
+      background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(0.97); }
+    button:hover, .btn-link:hover { border-color: #cbd5e1; }
+    button.small { padding: 7px 10px; font-size: 12px; }
+    .result-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .result-head h2 { margin: 0; }
+    .status { font-size: 12px; color: var(--ok); min-height: 18px; }
+    .field { margin-bottom: 14px; }
+    .field-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .field-top label { margin: 0; }
+    .out {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+      background: rgba(127,127,127,.04); white-space: pre-wrap; word-break: break-word;
+      min-height: 44px; font-size: 14px;
+    }
+    .out.muted { color: var(--muted); }
+    .footer-note { margin-top: 16px; color: var(--muted); font-size: 12px; }
+    .kbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
+      background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 14px;
+      opacity: 0; pointer-events: none; transition: all .18s ease; max-width: calc(100vw - 32px);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="brand">
+        <div class="logo">K</div>
+        <div>
+          <h1>KaspiHelper</h1>
+          <p class="sub">Вставьте данные товара — получите готовую карточку для Kaspi.kz. Копируйте блоки в один клик.</p>
+        </div>
+      </div>
+      <div class="pill">Бесплатная версия · без AI</div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>1. Данные товара</h2>
+        <label for="input">Название и характеристики</label>
+        <textarea id="input" placeholder="Беспроводные наушники TWS Pro&#10;Bluetooth 5.3&#10;Ёмкость кейса 300 мАч&#10;Время работы до 5 часов&#10;Цвет: чёрный"></textarea>
+        <div class="hint">Первая строка — название товара. Следующие строки — характеристики (по одной в строке).</div>
+        <div class="actions">
+          <button class="primary" id="generateBtn" type="button">Собрать карточку</button>
+          <button id="clearBtn" type="button">Очистить</button>
+          <a class="btn-link" id="kaspiLink" href="https://kaspi.kz/merchantcabinet/" target="_blank" rel="noopener">Открыть кабинет Kaspi</a>
+        </div>
+        <p class="footer-note">Подсказка: откройте кабинет Kaspi и вставляйте готовые блоки в нужные поля. Эта форма не передаёт данные на Kaspi автоматически (у Kaspi нет публичного API для этого).</p>
+      </section>
+
+      <section class="panel">
+        <div class="result-head">
+          <h2>2. Готовая карточка</h2>
+          <div class="status" id="status"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>Название</label>
+            <button class="small" type="button" data-copy="titleOut">Копировать</button>
+          </div>
+          <div class="out muted" id="titleOut">—</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>Описание</label>
+            <button class="small" type="button" data-copy="descOut">Копировать</button>
+          </div>
+          <div class="out muted" id="descOut">—</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>Характеристики</label>
+            <button class="small" type="button" data-copy="charsOut">Копировать</button>
+          </div>
+          <div class="out muted" id="charsOut">—</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>Ключевые слова</label>
+            <button class="small" type="button" data-copy="keywordsOut">Копировать</button>
+          </div>
+          <div class="out muted" id="keywordsOut">—</div>
+        </div>
+
+        <div class="kbar">
+          <button type="button" id="copyAllBtn">Копировать всё</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- Telegram Mini App integration (safe outside Telegram) ---
+    (function initTelegram() {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg) return;
+      document.body.classList.add('tg');
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    })();
+
+    // --- Card generation logic (mirrors services/card_generator.py) ---
+    const STOPWORDS = new Set([
+      "и","в","во","на","с","со","для","по","из","к","от","до","не","но","а","или","как","при","без","под","над","за","о","об",
+      "это","этот","эта","эти","товар","очень","просто"
+    ]);
+
+    const CATEGORY_HINTS = [
+      [["наушник","гарнитур","airpods","tws"], "Отличный звук и комфортная посадка для музыки, звонков и работы."],
+      [["чехол","case","бампер"], "Надёжно защищает устройство от царапин, пыли и ударов при повседневном использовании."],
+      [["заряд","кабел","адаптер","power","блок"], "Стабильная и безопасная зарядка, удобен для дома, офиса и поездок."],
+      [["часы","watch","смарт"], "Помогает следить за активностью и оставаться на связи в течение дня."],
+      [["кухн","сковород","кастрюл","нож","блендер"], "Практичный помощник на кухне: удобно использовать и легко ухаживать."],
+      [["детск","игруш","малыш"], "Безопасный и понятный в использовании, подходит для повседневных игр."],
+      [["одежд","футбол","куртк","плать","брюк","худи"], "Комфортная посадка и аккуратный внешний вид для повседневной носки."],
+      [["обув","кроссов","ботин","туфл"], "Удобная пара на каждый день: комфорт при ходьбе и аккуратный вид."]
+    ];
+
+    function normalize(text) {
+      return (text || "").trim().replace(/\s+/g, " ");
+    }
+
+    function splitLines(text) {
+      return (text || "")
+        .split(/[\n;]+|[•\-]\s+/)
+        .map(normalize)
+        .filter(Boolean);
+    }
+
+    function extractKeywords(text, limit = 10) {
+      const words = (text.toLowerCase().match(/[A-Za-zА-Яа-яЁё0-9\-]+/g) || []);
+      const seen = new Set();
+      const result = [];
+      for (const w of words) {
+        if (w.length < 3 || STOPWORDS.has(w) || /^\d+$/.test(w)) continue;
+        if (!seen.has(w)) { seen.add(w); result.push(w); }
+        if (result.length >= limit) break;
+      }
+      return result;
+    }
+
+    function categorySentence(text) {
+      const lowered = text.toLowerCase();
+      for (const [triggers, sentence] of CATEGORY_HINTS) {
+        if (triggers.some(t => lowered.includes(t))) return sentence;
+      }
+      return "Практичный товар для повседневного использования, сочетающий удобство и надёжность.";
+    }
+
+    function parseProductInput(text) {
+      const lines = splitLines(text);
+      if (!lines.length) return { name: "", characteristics: [], extra: "" };
+
+      let name = lines[0];
+      const rest = lines.slice(1);
+      const nameMatch = name.match(/^(название|товар|name)\s*[:\-]\s*(.+)$/i);
+      if (nameMatch) name = nameMatch[2].trim();
+
+      const characteristics = [];
+      const extraParts = [];
+      for (const line of rest) {
+        const m = line.match(/^(характеристики|описание|детали|details?)\s*[:\-]\s*(.+)$/i);
+        if (m) {
+          m[2].split(/[,;]/).map(normalize).filter(Boolean).forEach(p => characteristics.push(p));
+        } else if (line.includes(":")) {
+          characteristics.push(line);
+        } else if (line.length <= 60 && line.split(/\s+/).length <= 8) {
+          characteristics.push(line);
+        } else {
+          extraParts.push(line);
+        }
+      }
+
+      const seen = new Set();
+      const deduped = [];
+      for (const c of characteristics) {
+        const key = c.toLowerCase();
+        if (!seen.has(key)) { seen.add(key); deduped.push(c); }
+      }
+      return { name: normalize(name), characteristics: deduped.slice(0, 8), extra: extraParts.join(" ") };
+    }
+
+    function buildCard(userText) {
+      const parsed = parseProductInput(userText);
+      let name = parsed.name || "Товар";
+      const characteristics = parsed.characteristics;
+      const extra = parsed.extra;
+
+      const title = name.length <= 80 ? name : (name.slice(0, 77).trimEnd() + "...");
+      const cat = categorySentence([name, extra, ...characteristics].join(" "));
+      const parts = [
+        `${title} — удачный выбор для тех, кто ценит качество и практичность.`,
+        cat
+      ];
+      if (extra) parts.push(extra.endsWith(".") ? extra : (extra + "."));
+      if (characteristics.length) parts.push(`Ключевые особенности: ${characteristics.slice(0, 3).join(", ")}.`);
+      parts.push("Подходит для личного использования и в подарок.");
+
+      let finalChars = [...characteristics];
+      if (!finalChars.length) {
+        finalChars = [
+          "Состояние: новое",
+          "Назначение: повседневное использование",
+          "Формат: уточняйте комплектацию у продавца"
+        ];
+      }
+
+      const keywords = extractKeywords([name, extra, ...characteristics].join(" "));
+      for (const kw of ["kaspi", "казахстан", "новый"]) {
+        if (!keywords.includes(kw)) keywords.push(kw);
+      }
+
+      return {
+        title,
+        description: parts.join(" "),
+        characteristics: finalChars,
+        keywords: keywords.slice(0, 12)
+      };
+    }
+
+    // --- UI ---
+    const inputEl = document.getElementById("input");
+    const statusEl = document.getElementById("status");
+    const toastEl = document.getElementById("toast");
+    const out = {
+      title: document.getElementById("titleOut"),
+      desc: document.getElementById("descOut"),
+      chars: document.getElementById("charsOut"),
+      keywords: document.getElementById("keywordsOut")
+    };
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    function setOut(el, value) {
+      const empty = !value || value === "—";
+      el.textContent = value || "—";
+      el.classList.toggle("muted", empty);
+    }
+
+    function render(card) {
+      setOut(out.title, card.title);
+      setOut(out.desc, card.description);
+      setOut(out.chars, card.characteristics.map(c => "• " + c).join("\n"));
+      setOut(out.keywords, card.keywords.join(", "));
+      statusEl.textContent = "Готово";
+    }
+
+    function getCardFromUI() {
+      return {
+        title: out.title.classList.contains("muted") ? "" : out.title.textContent,
+        description: out.desc.classList.contains("muted") ? "" : out.desc.textContent,
+        characteristics: out.chars.classList.contains("muted") ? "" : out.chars.textContent,
+        keywords: out.keywords.classList.contains("muted") ? "" : out.keywords.textContent
+      };
+    }
+
+    async function copyText(text) {
+      if (!text) { showToast("Нечего копировать"); return; }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Скопировано");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("Скопировано"); }
+        catch (_) { showToast("Не удалось скопировать"); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      const text = inputEl.value.trim();
+      if (!text) { showToast("Введите данные товара"); inputEl.focus(); return; }
+      render(buildCard(text));
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputEl.value = "";
+      setOut(out.title, "—");
+      setOut(out.desc, "—");
+      setOut(out.chars, "—");
+      setOut(out.keywords, "—");
+      statusEl.textContent = "";
+      inputEl.focus();
+    });
+
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.getAttribute("data-copy"));
+        const text = el.classList.contains("muted") ? "" : el.textContent;
+        copyText(text);
+      });
+    });
+
+    document.getElementById("copyAllBtn").addEventListener("click", () => {
+      const c = getCardFromUI();
+      if (!c.title) { showToast("Сначала соберите карточку"); return; }
+      const all = [
+        "Название:\n" + c.title,
+        "Описание:\n" + c.description,
+        "Характеристики:\n" + c.characteristics,
+        "Ключевые слова:\n" + c.keywords
+      ].join("\n\n");
+      copyText(all);
+    });
+
+    // Prefill from URL (?text=...) so bot can open the form with data already inserted.
+    (function prefillFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const text = params.get("text") || params.get("start") || "";
+      if (text) {
+        inputEl.value = text;
+        render(buildCard(text));
+        // Clean URL (optional, keeps it nicer when sharing)
+        // history.replaceState({}, "", window.location.pathname);
+      }
+    })();
+
+    // Ctrl/Cmd+Enter to generate
+    inputEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("generateBtn").click();
+      }
+    });
+  </script>
+</body>
+</html>
