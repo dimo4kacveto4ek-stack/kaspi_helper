@@ -1,0 +1,12 @@
+﻿.git
+.env
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+webapp/
+.github/
+README.md
+Procfile
+runtime.txt
