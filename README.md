@@ -91,6 +91,23 @@ WEBAPP_URL=https://your-domain.example
 ```
 Перезапустите бота — в карточке появится кнопка **«Открыть в приложении (с данными)»**, которая откроет форму с уже подставленным текстом товара.
 
+## Текущий деплой (бесплатный)
+
+- **Приложение (Mini App, GitHub Pages):** https://dimo4kacveto4ek-stack.github.io/kaspi_helper/
+- **Бот (Render, webhook):** https://kaspi-helper-yggz.onrender.com
+- **Репозиторий:** https://github.com/dimo4kacveto4ek-stack/kaspi_helper
+
+Бот запущен в режиме **webhook** (`render_main.py`), а не polling: это снижает исходящий трафик и подходит для бесплатного тарифа Render.
+
+### Как это устроено
+- `render.yaml` — конфигурация бесплатного web service на Render.
+- `render_main.py` — HTTP-сервер: `GET /health` (для мониторинга и keep-alive) и `POST /telegram` (обновления от Telegram).
+- `.github/workflows/keepalive.yml` — раз в 9 минут стучится в `/health`, чтобы бесплатный сервис Render не засыпал (переменная репозитория `KASPI_HELPER_URL`).
+- Переменные на Render: `BOT_TOKEN`, `WEBAPP_URL`.
+
+### Обновление бота
+Достаточно сделать `git push` в `main` — Render и GitHub Pages пересоберутся автоматически.
+
 ## Важно про Kaspi
 
 Прямая подстановка данных в форму создания товара на Kaspi.kz по ссылке **невозможна** (у Kaspi нет публичного deep-link/API для этого). 
