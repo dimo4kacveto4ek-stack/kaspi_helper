@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from urllib.parse import quote_plus
 
 from aiogram import Bot, F, Router
@@ -52,6 +53,8 @@ def _safe(text: str) -> str:
 
 def _trim(text: str, limit: int = 1600) -> str:
     text = text or ""
+    if limit <= 0:
+        return ""
     if len(text) <= limit:
         return text
     return text[: limit - 1].rstrip() + "…"
@@ -166,33 +169,56 @@ HELP = (
 
 
 def render_card_message(card: ProductCard) -> str:
-    main = "\n".join(
-        [
-            f"Категория: {_safe(card.category)}",
-            f"Бренд: {_safe(card.brand_display)}",
-            f"Модель: {_safe(card.model_display)}",
-            f"Название: {_safe(card.title)}",
-        ]
-    )
-    table = "\n".join(f"{_safe(k)}: {_safe(v)}" for k, v in card.main_characteristics) or "—"
-    additional = card.additional_text()
-    kws = ", ".join(_safe(k) for k in card.keywords) or "—"
-    checks = "\n".join(f"• {_safe(c)}" for c in card.checks) or "• Замечаний нет"
+    def build(desc_limit: int) -> str:
+        main = "\n".join(
+            [
+                f"Категория: {_safe(_trim(card.category, 150))}",
+                f"Бренд: {_safe(_trim(card.brand_display, 150))}",
+                f"Модель: {_safe(_trim(card.model_display, 150))}",
+                f"Название: {_safe(_trim(card.title, 150))}",
+            ]
+        )
+        table = (
+            "\n".join(
+                f"{_safe(_trim(k, 60))}: {_safe(_trim(v, 150))}"
+                for k, v in card.main_characteristics[:10]
+            )
+            or "—"
+        )
+        additional = (
+            "\n".join(f"• {_safe(_trim(x, 120))}" for x in card.additional_characteristics[:8])
+            or "• —"
+        )
+        kws = ", ".join(_safe(_trim(k, 80)) for k in card.keywords[:15]) or "—"
+        checks = (
+            "\n".join(f"• {_safe(_trim(c, 150))}" for c in card.checks[:8])
+            or "• Замечаний нет"
+        )
 
-    text = (
-        "<b>Карточка готова!</b>\n\n"
-        f"<b>Основная информация</b>\n{main}\n\n"
-        f"<b>Описание</b>\n{_safe(_trim(card.description))}\n\n"
-        f"<b>Основные характеристики</b>\n{table}\n\n"
-        f"<b>Дополнительные характеристики (уточнить)</b>\n{_safe(additional)}\n\n"
-        f"<b>Ключевые слова</b>\n{kws}\n\n"
-        f"<b>Проверка карточки</b>\n{checks}"
-    )
-    if card.photo_note or card.video_note or card.source_note:
-        notes = [x for x in (card.photo_note, card.video_note, card.source_note) if x]
-        text += "\n\n<b>Медиа и источники</b>\n" + "\n".join(f"• {_safe(x)}" for x in notes)
-    text += "\n\n<i>Кнопками ниже можно скопировать каждый блок или открыть форму с данными.</i>"
-    return text[:MAX_MESSAGE]
+        text = (
+            "<b>Карточка готова!</b>\n\n"
+            f"<b>Основная информация</b>\n{main}\n\n"
+            f"<b>Описание</b>\n{_safe(_trim(card.description, desc_limit))}\n\n"
+            f"<b>Основные характеристики</b>\n{table}\n\n"
+            f"<b>Дополнительные характеристики (уточнить)</b>\n{additional}\n\n"
+            f"<b>Ключевые слова</b>\n{kws}\n\n"
+            f"<b>Проверка карточки</b>\n{checks}"
+        )
+        if card.photo_note or card.video_note or card.source_note:
+            notes = [x for x in (card.photo_note, card.video_note, card.source_note) if x]
+            text += "\n\n<b>Медиа и источники</b>\n" + "\n".join(
+                f"• {_safe(_trim(x, 200))}" for x in notes
+            )
+        text += "\n\n<i>Кнопками ниже можно скопировать каждый блок или открыть форму с данными.</i>"
+        return text
+
+    # Never cut HTML in the middle of a tag: shorten the description first.
+    for limit in (1600, 1000, 600, 300, 100, 0):
+        text = build(limit)
+        if len(text) <= MAX_MESSAGE:
+            return text
+    # Extremely long input: drop formatting rather than break Telegram HTML parsing.
+    return re.sub(r"<[^>]*>", "", build(0))[:MAX_MESSAGE]
 
 
 def render_plain_card(card: ProductCard) -> str:
