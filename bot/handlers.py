@@ -262,7 +262,6 @@ async def cmd_app(message: Message) -> None:
         kb = InlineKeyboardMarkup(
             inline_keyboard=[
                 [InlineKeyboardButton(text="🧩 Открыть форму", web_app=WebAppInfo(url=webapp_url))],
-                [InlineKeyboardButton(text="🔗 Открыть в браузере", url=webapp_url)],
             ]
         )
         await message.answer(
