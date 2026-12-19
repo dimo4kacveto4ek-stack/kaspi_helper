@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KaspiHelper — карточка товара</title>
+  <title>KaspiHelper — карточка товара для Kaspi.kz</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --accent: #e11d48;
       --accent-2: #be123c;
       --ok: #059669;
+      --warn: #b45309;
       --radius: 14px;
     }
     body.tg {
@@ -32,9 +33,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.45;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
     .hero {
       display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
       margin-bottom: 18px; flex-wrap: wrap;
@@ -46,25 +47,24 @@
       flex: 0 0 auto;
     }
     h1 { font-size: 22px; margin: 0 0 4px; }
-    .sub { color: var(--muted); margin: 0; font-size: 14px; }
+    .sub { color: var(--muted); margin: 0; font-size: 14px; max-width: 620px; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
       background: var(--card); border: 1px solid var(--line); border-radius: 999px;
       color: var(--muted); font-size: 13px;
     }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .panel {
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
       padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
     }
     .panel h2 { font-size: 16px; margin: 0 0 12px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    textarea, input[type="text"] {
+    textarea {
       width: 100%; border: 1px solid var(--line); background: transparent; color: var(--text);
-      border-radius: 10px; padding: 12px; font: inherit; resize: vertical;
+      border-radius: 10px; padding: 12px; font: inherit; resize: vertical; min-height: 230px;
     }
-    textarea { min-height: 180px; }
     .hint { margin-top: 8px; color: var(--muted); font-size: 12px; }
     .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
     button, .btn-link {
@@ -72,33 +72,35 @@
       padding: 10px 14px; border-radius: 10px; font: inherit; cursor: pointer; font-size: 14px;
       text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
     }
-    button.primary {
-      background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600;
-    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
     button.primary:hover { filter: brightness(0.97); }
     button:hover, .btn-link:hover { border-color: #cbd5e1; }
-    button.small { padding: 7px 10px; font-size: 12px; }
+    button.small { padding: 6px 10px; font-size: 12px; }
     .result-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 10px; flex-wrap: wrap;
+      margin-bottom: 12px; flex-wrap: wrap;
     }
     .result-head h2 { margin: 0; }
-    .status { font-size: 12px; color: var(--ok); min-height: 18px; }
+    .status { font-size: 12px; color: var(--ok); min-height: 18px; font-weight: 600; }
     .field { margin-bottom: 14px; }
     .field-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-    .field-top label { margin: 0; }
+    .field-top label { margin: 0; font-weight: 600; color: var(--text); }
     .out {
       width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
       background: rgba(127,127,127,.04); white-space: pre-wrap; word-break: break-word;
       min-height: 44px; font-size: 14px;
     }
     .out.muted { color: var(--muted); }
+    .out.warn { color: var(--warn); }
+    .kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 10px; font-size: 14px; }
+    .kv .k { color: var(--muted); }
     .footer-note { margin-top: 16px; color: var(--muted); font-size: 12px; }
-    .kbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .kbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 16px; }
     .toast {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
       background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 14px;
       opacity: 0; pointer-events: none; transition: all .18s ease; max-width: calc(100vw - 32px);
+      z-index: 10;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -110,24 +112,28 @@
         <div class="logo">K</div>
         <div>
           <h1>KaspiHelper</h1>
-          <p class="sub">Вставьте данные товара — получите готовую карточку для Kaspi.kz. Копируйте блоки в один клик.</p>
+          <p class="sub">Превращает сырые данные товара в готовую карточку для Kaspi.kz: категория, бренд, модель, характеристики, описание, ключевые слова и проверка.</p>
         </div>
       </div>
-      <div class="pill">Бесплатная версия · без AI</div>
+      <div class="pill">Бесплатная версия · без AI · без выдуманных полей</div>
     </div>
 
     <div class="grid">
       <section class="panel">
         <h2>1. Данные товара</h2>
         <label for="input">Название и характеристики</label>
-        <textarea id="input" placeholder="Беспроводные наушники TWS Pro&#10;Bluetooth 5.3&#10;Ёмкость кейса 300 мАч&#10;Время работы до 5 часов&#10;Цвет: чёрный"></textarea>
-        <div class="hint">Первая строка — название товара. Следующие строки — характеристики (по одной в строке).</div>
+        <textarea id="input" placeholder="Беспроводные наушники TWS Pro&#10;Бренд: Soundcore&#10;Модель: TWS Pro&#10;Bluetooth 5.3&#10;Ёмкость кейса 300 мАч&#10;Время работы до 5 часов&#10;Цвет: чёрный&#10;Комплектация: наушники, кейс, кабель&#10;Страна производства: Китай&#10;Гарантия: 12 месяцев"></textarea>
+        <div class="hint">
+          Первая строка — название. Дальше — характеристики по одной в строке.<br />
+          Поддерживаются поля: Бренд:, Модель:, Категория:, Комплектация:, Страна:, Гарантия:, Материал:, Размеры:, Вес:, Фото:, Видео:, Ссылка:.<br />
+          Неизвестные параметры бот не придумывает — они попадают в уточнения.
+        </div>
         <div class="actions">
           <button class="primary" id="generateBtn" type="button">Собрать карточку</button>
           <button id="clearBtn" type="button">Очистить</button>
           <a class="btn-link" id="kaspiLink" href="https://kaspi.kz/merchantcabinet/" target="_blank" rel="noopener">Открыть кабинет Kaspi</a>
         </div>
-        <p class="footer-note">Подсказка: откройте кабинет Kaspi и вставляйте готовые блоки в нужные поля. Эта форма не передаёт данные на Kaspi автоматически (у Kaspi нет публичного API для этого).</p>
+        <p class="footer-note">Данные не отправляются на Kaspi автоматически: у Kaspi нет публичного deep-link/API. Откройте кабинет и вставьте готовые блоки в нужные поля.</p>
       </section>
 
       <section class="panel">
@@ -137,35 +143,38 @@
         </div>
 
         <div class="field">
-          <div class="field-top">
-            <label>Название</label>
-            <button class="small" type="button" data-copy="titleOut">Копировать</button>
-          </div>
-          <div class="out muted" id="titleOut">—</div>
+          <div class="field-top"><label>Основная информация</label><button class="small" type="button" data-copy="mainOut">Копировать</button></div>
+          <div class="out muted" id="mainOut">—</div>
         </div>
 
         <div class="field">
-          <div class="field-top">
-            <label>Описание</label>
-            <button class="small" type="button" data-copy="descOut">Копировать</button>
-          </div>
+          <div class="field-top"><label>Описание</label><button class="small" type="button" data-copy="descOut">Копировать</button></div>
           <div class="out muted" id="descOut">—</div>
         </div>
 
         <div class="field">
-          <div class="field-top">
-            <label>Характеристики</label>
-            <button class="small" type="button" data-copy="charsOut">Копировать</button>
-          </div>
+          <div class="field-top"><label>Основные характеристики</label><button class="small" type="button" data-copy="charsOut">Копировать</button></div>
           <div class="out muted" id="charsOut">—</div>
         </div>
 
         <div class="field">
-          <div class="field-top">
-            <label>Ключевые слова</label>
-            <button class="small" type="button" data-copy="keywordsOut">Копировать</button>
-          </div>
+          <div class="field-top"><label>Дополнительные характеристики (уточнить)</label><button class="small" type="button" data-copy="addOut">Копировать</button></div>
+          <div class="out muted warn" id="addOut">—</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label>Ключевые слова</label><button class="small" type="button" data-copy="keywordsOut">Копировать</button></div>
           <div class="out muted" id="keywordsOut">—</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top"><label>Проверка карточки и вопросы</label><button class="small" type="button" data-copy="checksOut">Копировать</button></div>
+          <div class="out muted warn" id="checksOut">—</div>
+        </div>
+
+        <div class="field" id="mediaField">
+          <div class="field-top"><label>Медиа и источники</label></div>
+          <div class="out muted" id="mediaOut">—</div>
         </div>
 
         <div class="kbar">
@@ -189,33 +198,131 @@
     // --- Card generation logic (mirrors services/card_generator.py) ---
     const STOPWORDS = new Set([
       "и","в","во","на","с","со","для","по","из","к","от","до","не","но","а","или","как","при","без","под","над","за","о","об",
-      "это","этот","эта","эти","товар","очень","просто"
+      "это","этот","эта","эти","товар","очень","просто","есть","нет","да","новый","новая","новое","бренд","модель","категория","цвет","тип"
     ]);
 
-    const CATEGORY_HINTS = [
-      [["наушник","гарнитур","airpods","tws"], "Отличный звук и комфортная посадка для музыки, звонков и работы."],
-      [["чехол","case","бампер"], "Надёжно защищает устройство от царапин, пыли и ударов при повседневном использовании."],
-      [["заряд","кабел","адаптер","power","блок"], "Стабильная и безопасная зарядка, удобен для дома, офиса и поездок."],
-      [["часы","watch","смарт"], "Помогает следить за активностью и оставаться на связи в течение дня."],
-      [["кухн","сковород","кастрюл","нож","блендер"], "Практичный помощник на кухне: удобно использовать и легко ухаживать."],
-      [["детск","игруш","малыш"], "Безопасный и понятный в использовании, подходит для повседневных игр."],
-      [["одежд","футбол","куртк","плать","брюк","худи"], "Комфортная посадка и аккуратный внешний вид для повседневной носки."],
-      [["обув","кроссов","ботин","туфл"], "Удобная пара на каждый день: комфорт при ходьбе и аккуратный вид."]
+    const CATEGORIES = [
+      ["Электроника", "Наушники", ["наушник","гарнитур","tws","airpods","headphone"]],
+      ["Электроника", "Смарт-часы", ["часы","watch","смарт-браслет","браслет"]],
+      ["Электроника", "Зарядные устройства", ["зарядка","зарядное","кабель","адаптер","power bank","блок"]],
+      ["Электроника", "Смартфоны и аксессуары", ["телефон","смартфон","чехол","бампер","стекло","iphone","samsung"]],
+      ["Аксессуары", "Чехлы и аксессуары", ["чехол","case","бампер","ремень","бумажник"]],
+      ["Бытовая техника", "Кухонная техника", ["кухн","сковород","кастрюл","блендер","миксер","кофеварк","чайник"]],
+      ["Товары для дома", "Дом и интерьер", ["подушк","одеял","плед","ваза","свеч","ковёр","ковер","полка"]],
+      ["Одежда", "Одежда", ["футбол","куртк","плать","брюк","худи","свитшот","джинс","рубашк"]],
+      ["Обувь", "Обувь", ["кроссов","ботин","туфл","сандал","кед","обув"]],
+      ["Детские товары", "Детские товары", ["детск","игруш","малыш","коляск","конструктор"]],
+      ["Красота и здоровье", "Красота и здоровье", ["крем","шампунь","косметик","фен","массаж","щётк"]],
+      ["Спорт", "Спорт", ["велосипед","гантел","коврик","мяч","бутылк","спорт"]]
     ];
 
-    function normalize(text) {
-      return (text || "").trim().replace(/\s+/g, " ");
-    }
+    const REQUIRED = {
+      "Наушники": ["Тип","Модель","Беспроводная связь","Цвет","Время работы","Ёмкость кейса"],
+      "Смарт-часы": ["Тип","Модель","Размер экрана","Цвет","Время работы","Защита от воды"],
+      "Зарядные устройства": ["Тип","Модель","Мощность","Разъём","Длина кабеля","Цвет"],
+      "Смартфоны и аксессуары": ["Тип","Модель","Совместимость","Цвет","Материал"],
+      "Чехлы и аксессуары": ["Тип","Модель","Совместимость","Цвет","Материал"],
+      "Кухонная техника": ["Тип","Модель","Мощность","Объём","Материал","Цвет"],
+      "Дом и интерьер": ["Тип","Размеры","Материал","Цвет"],
+      "Одежда": ["Тип","Размер","Материал","Цвет","Пол"],
+      "Обувь": ["Тип","Размер","Цвет","Материал","Сезон"],
+      "Детские товары": ["Тип","Возраст","Материал","Цвет"],
+      "Красота и здоровье": ["Тип","Объём","Состав","Назначение"],
+      "Спорт": ["Тип","Размер","Материал","Вес"]
+    };
+
+    const ADDITIONAL = {
+      "Наушники": ["Тип конструкции","Наличие микрофона","Шумоподавление","Разъём зарядки","Ёмкость аккумулятора наушников","Сенсорное управление"],
+      "Смарт-часы": ["Совместимость","Тип ремешка","GPS","Датчик пульса"],
+      "Зарядные устройства": ["Быстрая зарядка","Количество портов","Сертификация"],
+      "Одежда": ["Карманы","Тип застёжки","Уход за изделием"],
+      "Обувь": ["Тип подошвы","Высота каблука","Водозащита"]
+    };
+
+    const LABELS = {
+      brand: ["бренд","производитель","brand","marka"],
+      model: ["модель","model"],
+      category: ["категория","category","тип товара"],
+      kit: ["комплектация","в комплекте","в коробке","kit"],
+      country: ["страна","страна производства","country"],
+      warranty: ["гарантия","warranty"],
+      material: ["материал","material","состав"],
+      dimensions: ["размеры","габариты","dimensions","размер"],
+      weight: ["вес","weight"],
+      photos: ["фото","фотографии","photos"],
+      video: ["видео","video"],
+      source: ["ссылка","источник","сайт","link","url"],
+      name: ["название","товар","name","title"]
+    };
+
+    const SPEC_PATTERNS = [
+      ["Тип", /(беспроводные|беспроводной|проводные|проводной)\s+(наушники|гарнитура)/i, "Беспроводные наушники"],
+      ["Беспроводная связь", /bluetooth\s*([0-9]+(?:\.[0-9]+)?)/i, null],
+      ["Ёмкость кейса", /(?:ёмкость|емкость)\s+(?:кейса|аккумулятора)?\s*([0-9]+\s*(?:мАч|mah|ма·ч|мач))/i, null],
+      ["Время работы", /(?:время работы|автономност\w*)\s*(?:до)?\s*([0-9]+\s*(?:час\w*|ч\b|hour\w*))/i, null],
+      ["Цвет", /цвет\s*[:\-]?\s*([A-Za-zА-Яа-яЁё\-]+)/i, null],
+      ["Мощность", /([0-9]+\s*(?:вт|w\b|ватт))/i, null],
+      ["Объём", /([0-9]+\s*(?:л|мл|литр\w*|ml))/i, null],
+      ["Материал", /(хлопок|полиэстер|кожа|замша|алюминий|пластик|силикон|дерево|сталь)/i, null],
+      ["Размер", /размер\s*[:\-]?\s*([0-9]+\s*(?:мл|мм|см|дюйм\w*|[SMLXL]{1,3}))/i, null],
+      ["Вес", /вес\s*[:\-]?\s*([0-9]+\s*(?:г|кг|g\b|kg))/i, null]
+    ];
+
+    const COLOR_WORDS = ["чёрный","черный","белый","красный","синий","зелёный","зеленый","серый","розовый","жёлтый","желтый","бежевый","коричневый"];
+
+    function normalize(s) { return (s || "").trim().replace(/\s+/g, " "); }
 
     function splitLines(text) {
-      return (text || "")
-        .split(/[\n;]+|[•\-]\s+/)
-        .map(normalize)
-        .filter(Boolean);
+      return (text || "").split(/[\n;]+|[•\-]\s+/).map(normalize).filter(Boolean);
     }
 
-    function extractKeywords(text, limit = 10) {
-      const words = (text.toLowerCase().match(/[A-Za-zА-Яа-яЁё0-9\-]+/g) || []);
+    function detectCategory(text) {
+      const low = text.toLowerCase();
+      for (const [category, subcategory, triggers] of CATEGORIES) {
+        if (triggers.some(t => low.includes(t))) return [category, subcategory];
+      }
+      return ["Не определена", "Товар"];
+    }
+
+    function extractLabeled(lines) {
+      const result = {};
+      for (const line of lines) {
+        const m = line.match(/^(.+?)\s*[:\-]\s*(.+)$/);
+        if (!m) continue;
+        const key = normalize(m[1]).toLowerCase().replace(/[ .]+$/, "");
+        const value = normalize(m[2]);
+        for (const [field, aliases] of Object.entries(LABELS)) {
+          if (aliases.includes(key)) { if (!(field in result)) result[field] = value; break; }
+        }
+      }
+      return result;
+    }
+
+    function extractSpecs(text) {
+      const found = [];
+      for (const [name, pattern, fixed] of SPEC_PATTERNS) {
+        const m = text.match(pattern);
+        if (!m) continue;
+        const value = fixed || normalize(m[1] || m[0]);
+        if (value && !found.some(([n, v]) => n === name && v === value)) found.push([name, value]);
+      }
+      if (!found.some(([n]) => n === "Цвет")) {
+        const low = text.toLowerCase();
+        for (const color of COLOR_WORDS) {
+          if (low.includes(color)) { found.push(["Цвет", color[0].toUpperCase() + color.slice(1)]); break; }
+        }
+      }
+      return found;
+    }
+
+    function detectModel(name, explicit) {
+      if (explicit) return [explicit, false];
+      const tokens = name.match(/([A-ZА-ЯЁ][A-ZА-ЯЁ0-9\-]{2,})/g) || [];
+      return tokens.length ? [tokens[0], true] : ["", false];
+    }
+
+    function extractKeywords(text, category, brand, limit = 10) {
+      const words = text.toLowerCase().match(/[A-Za-zА-Яа-яЁё0-9\-]+/g) || [];
       const seen = new Set();
       const result = [];
       for (const w of words) {
@@ -223,85 +330,142 @@
         if (!seen.has(w)) { seen.add(w); result.push(w); }
         if (result.length >= limit) break;
       }
-      return result;
+      if (brand && !result.some(x => x.toLowerCase() === brand.toLowerCase())) result.unshift(brand.toLowerCase());
+      if (category !== "Не определена" && !result.some(x => x.toLowerCase() === category.toLowerCase())) result.push(category.toLowerCase());
+      return result.slice(0, limit);
     }
 
-    function categorySentence(text) {
-      const lowered = text.toLowerCase();
-      for (const [triggers, sentence] of CATEGORY_HINTS) {
-        if (triggers.some(t => lowered.includes(t))) return sentence;
+    function findContradictions(found) {
+      const issues = [];
+      const grouped = {};
+      for (const [name, value] of found) {
+        (grouped[name] = grouped[name] || new Set()).add(value.toLowerCase());
       }
-      return "Практичный товар для повседневного использования, сочетающий удобство и надёжность.";
+      for (const [name, values] of Object.entries(grouped)) {
+        if (values.size > 1) issues.push(`Возможное противоречие в поле «${name}»: ${[...values].sort().join(", ")}`);
+      }
+      return issues;
     }
 
-    function parseProductInput(text) {
-      const lines = splitLines(text);
-      if (!lines.length) return { name: "", characteristics: [], extra: "" };
+    function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 
-      let name = lines[0];
-      const rest = lines.slice(1);
-      const nameMatch = name.match(/^(название|товар|name)\s*[:\-]\s*(.+)$/i);
-      if (nameMatch) name = nameMatch[2].trim();
+    function buildCard(userText) {
+      const raw = (userText || "").trim();
+      const lines = splitLines(raw);
+      const labeled = extractLabeled(lines);
+      const splitRe = /^(.+?)\s*[:\-]\s*(.+)$/;
 
-      const characteristics = [];
-      const extraParts = [];
-      for (const line of rest) {
-        const m = line.match(/^(характеристики|описание|детали|details?)\s*[:\-]\s*(.+)$/i);
-        if (m) {
-          m[2].split(/[,;]/).map(normalize).filter(Boolean).forEach(p => characteristics.push(p));
-        } else if (line.includes(":")) {
-          characteristics.push(line);
-        } else if (line.length <= 60 && line.split(/\s+/).length <= 8) {
-          characteristics.push(line);
-        } else {
-          extraParts.push(line);
+      let name = labeled.name || "";
+      const unlabeled = [];
+      for (const line of lines) { if (!splitRe.test(line)) unlabeled.push(line); }
+      if (!name && unlabeled.length) name = unlabeled.shift();
+      if (!name) name = "Товар";
+
+      const allText = [name, normalize(raw)].join(" ");
+      let [category, subcategory] = detectCategory(allText);
+      if (labeled.category) {
+        category = labeled.category;
+        for (const [cat, sub] of CATEGORIES) {
+          if (labeled.category.toLowerCase().includes(cat.toLowerCase()) || cat.toLowerCase().includes(labeled.category.toLowerCase())) { subcategory = sub; break; }
         }
       }
 
-      const seen = new Set();
-      const deduped = [];
-      for (const c of characteristics) {
-        const key = c.toLowerCase();
-        if (!seen.has(key)) { seen.add(key); deduped.push(c); }
-      }
-      return { name: normalize(name), characteristics: deduped.slice(0, 8), extra: extraParts.join(" ") };
-    }
+      const brand = labeled.brand || "";
+      const [model, preliminary] = detectModel(name, labeled.model || "");
 
-    function buildCard(userText) {
-      const parsed = parseProductInput(userText);
-      let name = parsed.name || "Товар";
-      const characteristics = parsed.characteristics;
-      const extra = parsed.extra;
-
-      const title = name.length <= 80 ? name : (name.slice(0, 77).trimEnd() + "...");
-      const cat = categorySentence([name, extra, ...characteristics].join(" "));
-      const parts = [
-        `${title} — удачный выбор для тех, кто ценит качество и практичность.`,
-        cat
-      ];
-      if (extra) parts.push(extra.endsWith(".") ? extra : (extra + "."));
-      if (characteristics.length) parts.push(`Ключевые особенности: ${characteristics.slice(0, 3).join(", ")}.`);
-      parts.push("Подходит для личного использования и в подарок.");
-
-      let finalChars = [...characteristics];
-      if (!finalChars.length) {
-        finalChars = [
-          "Состояние: новое",
-          "Назначение: повседневное использование",
-          "Формат: уточняйте комплектацию у продавца"
-        ];
+      const found = extractSpecs(allText);
+      for (const [key, specName] of [["material","Материал"],["dimensions","Размеры"],["weight","Вес"],["warranty","Гарантия"]]) {
+        if (labeled[key] && !found.some(([n]) => n === specName)) found.push([specName, labeled[key]]);
       }
 
-      const keywords = extractKeywords([name, extra, ...characteristics].join(" "));
-      for (const kw of ["kaspi", "казахстан", "новый"]) {
-        if (!keywords.includes(kw)) keywords.push(kw);
+      let title = name;
+      const builders = {
+        "Беспроводная связь": v => `Bluetooth ${v}`,
+        "Цвет": v => v,
+        "Ёмкость кейса": v => `кейс ${v}`,
+        "Время работы": v => v.toLowerCase().startsWith("до") ? v : `до ${v}`,
+        "Мощность": v => v,
+        "Размер": v => `размер ${v}`,
+        "Материал": v => `из ${v}`
+      };
+      const extras = [];
+      for (const [specName, value] of found) {
+        const b = builders[specName];
+        if (b && value) {
+          const part = b(value);
+          if (!title.toLowerCase().includes(part.toLowerCase()) && !extras.includes(part)) extras.push(part);
+        }
+        if (extras.length >= 2) break;
       }
+      if (extras.length && title.length < 90) title = `${title}, ${extras.join(", ")}`;
+      if (title.length > 120) title = title.slice(0, 117).trimEnd() + "...";
+
+      const descParts = [`${name}.`];
+      if (brand) descParts.push(`Производитель: ${brand}.`);
+      for (const [specName, value] of found) descParts.push(`${specName}: ${value}.`);
+      if (labeled.kit) descParts.push(`Комплектация: ${labeled.kit}.`);
+      if (labeled.source) descParts.push("Характеристики можно сверить с источником, указанным продавцом.");
+      descParts.push("Данные указаны со слов продавца. Точные параметры уточняйте перед покупкой.");
+      let description = descParts.join(" ");
+      if (description.length < 100) description += " Товар подходит для повседневного использования; остальные детали уточняйте у продавца.";
+      description = description.slice(0, 7000);
+
+      const required = REQUIRED[subcategory] || ["Тип","Модель","Цвет"];
+      const mainChars = [];
+      for (const fieldName of required) {
+        let value = "";
+        const hit = found.find(([n]) => n.toLowerCase() === fieldName.toLowerCase());
+        if (hit) value = hit[1];
+        if (fieldName.toLowerCase() === "модель" && model) value = preliminary ? `${model}*` : model;
+        if (value) mainChars.push([fieldName, value]);
+      }
+
+      const additional = ADDITIONAL[subcategory] || ["Комплектация","Страна производства","Гарантия","Материал","Размеры","Вес"];
+
+      const checks = [];
+      if (!brand) checks.push("Не указан бренд");
+      if (preliminary && model) checks.push(`Модель ${model} указана предварительно — подтвердите её`);
+      if (!model) checks.push("Модель не указана");
+      if (category === "Не определена") checks.push("Категория не определена — уточните тип товара");
+      if (description.length < 100) checks.push("Описание короче 100 символов");
+      if (description.length > 7000) checks.push("Описание длиннее 7000 символов");
+      checks.push(...findContradictions(found));
+      if (!found.length) checks.push("Не заполнены основные характеристики");
+
+      const questions = [];
+      for (const fieldName of required) {
+        if (fieldName.toLowerCase() === "модель" && model) continue;
+        if (!mainChars.some(([n]) => n.toLowerCase() === fieldName.toLowerCase())) questions.push(`${fieldName}?`);
+      }
+      for (const fieldName of additional.slice(0, 4)) questions.push(`${fieldName}? (можно пропустить)`);
+
+      const keywords = extractKeywords(allText, category, brand);
+      const photoNote = labeled.photos
+        ? "Фотографии получены. Покажите товар со всех сторон, коробку/этикетку и детали."
+        : "Рекомендация: добавьте фото товара со всех сторон, коробку и шильдик с моделью.";
+      const videoNote = labeled.video
+        ? "Видео получено. Описание для ролика можно взять из блока «Описание»."
+        : "Для видео: коротко покажите товар, комплектацию и ключевые детали; текст можно взять из «Описания».";
+      const sourceNote = labeled.source ? `Источник указан: ${labeled.source}` : "";
 
       return {
+        category,
+        brand: brand || "Не указан",
+        model: preliminary && model ? `${model}* — предварительно, подтвердить` : (model || "Не указана"),
         title,
-        description: parts.join(" "),
-        characteristics: finalChars,
-        keywords: keywords.slice(0, 12)
+        description,
+        mainChars,
+        additional,
+        kit: labeled.kit || "",
+        country: labeled.country || "",
+        warranty: labeled.warranty || "",
+        material: labeled.material || "",
+        dimensions: labeled.dimensions || "",
+        weight: labeled.weight || "",
+        keywords,
+        checks,
+        questions,
+        media: [photoNote, videoNote, sourceNote].filter(Boolean)
       };
     }
 
@@ -310,10 +474,13 @@
     const statusEl = document.getElementById("status");
     const toastEl = document.getElementById("toast");
     const out = {
-      title: document.getElementById("titleOut"),
+      main: document.getElementById("mainOut"),
       desc: document.getElementById("descOut"),
       chars: document.getElementById("charsOut"),
-      keywords: document.getElementById("keywordsOut")
+      add: document.getElementById("addOut"),
+      keywords: document.getElementById("keywordsOut"),
+      checks: document.getElementById("checksOut"),
+      media: document.getElementById("mediaOut")
     };
 
     function showToast(msg) {
@@ -323,31 +490,64 @@
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
     }
 
-    function setOut(el, value) {
+    function setOut(el, value, isWarning) {
       const empty = !value || value === "—";
       el.textContent = value || "—";
       el.classList.toggle("muted", empty);
+      el.classList.toggle("warn", !!isWarning && !empty);
+    }
+
+    function mainText(card) {
+      return [
+        `Категория: ${card.category}`,
+        `Бренд: ${card.brand}`,
+        `Модель: ${card.model}`,
+        `Название: ${card.title}`
+      ].join("\n");
+    }
+
+    function charsText(card) {
+      const lines = card.mainChars.map(([k, v]) => `${k}: ${v}`);
+      for (const [k, v] of [["Комплектация",card.kit],["Страна производства",card.country],["Гарантия",card.warranty],["Материал",card.material],["Размеры",card.dimensions],["Вес",card.weight]]) {
+        if (v) lines.push(`${k}: ${v}`);
+      }
+      return lines.join("\n") || "Характеристики не указаны";
+    }
+
+    function checksText(card) {
+      return (card.checks.length ? card.checks.map(x => "• " + x).join("\n") : "• Замечаний нет") +
+        "\n\nВопросы:\n" + (card.questions.length ? card.questions.map(x => "• " + x).join("\n") : "• Всё заполнено");
+    }
+
+    function allText(card) {
+      return [
+        "ОСНОВНАЯ ИНФОРМАЦИЯ\n" + mainText(card),
+        "ОПИСАНИЕ\n" + card.description,
+        "ХАРАКТЕРИСТИКИ\n" + charsText(card),
+        "ДОПОЛНИТЕЛЬНЫЕ ХАРАКТЕРИСТИКИ (УТОЧНИТЬ)\n" + card.additional.join("\n"),
+        "КЛЮЧЕВЫЕ СЛОВА\n" + card.keywords.join(", "),
+        "ПРОВЕРКА КАРТОЧКИ\n" + checksText(card)
+      ].join("\n\n");
     }
 
     function render(card) {
-      setOut(out.title, card.title);
-      setOut(out.desc, card.description);
-      setOut(out.chars, card.characteristics.map(c => "• " + c).join("\n"));
-      setOut(out.keywords, card.keywords.join(", "));
+      setOut(out.main, mainText(card), false);
+      setOut(out.desc, card.description, false);
+      setOut(out.chars, charsText(card), false);
+      setOut(out.add, card.additional.map(x => "• " + x).join("\n"), true);
+      setOut(out.keywords, card.keywords.join(", "), false);
+      setOut(out.checks, checksText(card), true);
+      setOut(out.media, card.media.map(x => "• " + x).join("\n"), false);
       statusEl.textContent = "Готово";
     }
 
-    function getCardFromUI() {
-      return {
-        title: out.title.classList.contains("muted") ? "" : out.title.textContent,
-        description: out.desc.classList.contains("muted") ? "" : out.desc.textContent,
-        characteristics: out.chars.classList.contains("muted") ? "" : out.chars.textContent,
-        keywords: out.keywords.classList.contains("muted") ? "" : out.keywords.textContent
-      };
+    function clear() {
+      ["main","desc","chars","add","keywords","checks","media"].forEach(k => setOut(out[k], "—", false));
+      statusEl.textContent = "";
     }
 
     async function copyText(text) {
-      if (!text) { showToast("Нечего копировать"); return; }
+      if (!text || text === "—") { showToast("Нечего копировать"); return; }
       try {
         await navigator.clipboard.writeText(text);
         showToast("Скопировано");
@@ -372,47 +572,33 @@
 
     document.getElementById("clearBtn").addEventListener("click", () => {
       inputEl.value = "";
-      setOut(out.title, "—");
-      setOut(out.desc, "—");
-      setOut(out.chars, "—");
-      setOut(out.keywords, "—");
-      statusEl.textContent = "";
+      clear();
       inputEl.focus();
     });
 
     document.querySelectorAll("[data-copy]").forEach(btn => {
       btn.addEventListener("click", () => {
         const el = document.getElementById(btn.getAttribute("data-copy"));
-        const text = el.classList.contains("muted") ? "" : el.textContent;
-        copyText(text);
+        if (el.classList.contains("muted")) { showToast("Сначала соберите карточку"); return; }
+        copyText(el.textContent);
       });
     });
 
     document.getElementById("copyAllBtn").addEventListener("click", () => {
-      const c = getCardFromUI();
-      if (!c.title) { showToast("Сначала соберите карточку"); return; }
-      const all = [
-        "Название:\n" + c.title,
-        "Описание:\n" + c.description,
-        "Характеристики:\n" + c.characteristics,
-        "Ключевые слова:\n" + c.keywords
-      ].join("\n\n");
-      copyText(all);
+      if (out.main.classList.contains("muted")) { showToast("Сначала соберите карточку"); return; }
+      copyText(allText(buildCard(inputEl.value.trim())));
     });
 
-    // Prefill from URL (?text=...) so bot can open the form with data already inserted.
+    // Prefill from URL (?text=...) so the bot can open the form with data already inserted.
     (function prefillFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const text = params.get("text") || params.get("start") || "";
       if (text) {
         inputEl.value = text;
         render(buildCard(text));
-        // Clean URL (optional, keeps it nicer when sharing)
-        // history.replaceState({}, "", window.location.pathname);
       }
     })();
 
-    // Ctrl/Cmd+Enter to generate
     inputEl.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
