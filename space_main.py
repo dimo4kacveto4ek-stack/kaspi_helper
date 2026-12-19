@@ -14,6 +14,8 @@ import os
 from aiohttp import web
 
 from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 
 from bot.config import load_settings
 from bot.handlers import router
@@ -30,7 +32,10 @@ async def main() -> None:
     )
 
     settings = load_settings()
-    bot = Bot(token=settings.bot_token)
+    bot = Bot(
+        token=settings.bot_token,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+    )
     setattr(bot, "_webapp_url", settings.webapp_url)
 
     dp = Dispatcher()
