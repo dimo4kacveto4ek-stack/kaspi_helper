@@ -27,6 +27,9 @@ async def main() -> None:
     dp = Dispatcher()
     dp.include_router(router)
 
+    # Ensure polling works even if a webhook was set before (e.g. Render deploy).
+    await bot.delete_webhook(drop_pending_updates=True)
+
     logging.info("KaspiHelper bot started (webapp_url=%s)", settings.webapp_url or "<not set>")
     await dp.start_polling(bot)
 
